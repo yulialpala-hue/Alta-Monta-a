@@ -1,0 +1,554 @@
+/* Estilos específicos para la página del mapa interactivo */
+
+/* Variables y reseteo */
+:root {
+    --color-primario: #1a365d;
+    --color-secundario: #2c5282;
+    --color-acento: #4299e1;
+    --color-blanco: #ffffff;
+    --color-gris: #333333;
+    --color-gris-claro: #f7fafc;
+    --color-claro: #f8f9fa;
+    --fuente-principal: 'Helvetica Neue', Arial, sans-serif;
+    --ancho-maximo: 1200px;
+    --transicion: all 0.3s ease;
+}
+
+/* Estilos para el contenedor del mapa interactivo */
+#mapa-interactivo-container {
+    position: relative;
+    max-width: 100%;
+    margin: 2rem auto;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    background: var(--color-gris-claro);
+}
+
+/* Contenedor del mapa */
+#mapa-interactivo {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 75%; /* Relación de aspecto 4:3 */
+    overflow: hidden;
+}
+
+/* Estilos para la imagen del mapa */
+#mapa-imagen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+/* Puntos de interés en el mapa */
+.punto-interes {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-blanco);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: var(--transicion);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    z-index: 5;
+    animation: pulso 2s infinite;
+    /* Aseguramos que la transformación no interfiera con el arrastre */
+    transform-origin: center center;
+}
+
+/* Flecha indicadora para cada punto de interés */
+.punto-interes::after {
+    content: '';
+    position: absolute;
+    width: 40px;
+    height: 2px;
+    background-color: var(--color-blanco);
+    transform: rotate(45deg);
+    top: 35px;
+    left: 30px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Estilos específicos para el modo edición */
+.modo-edicion .punto-interes {
+    cursor: grab;
+    animation: none !important;
+    border: 2px dashed var(--color-acento);
+    z-index: 100;
+}
+
+.modo-edicion .punto-interes:hover,
+.modo-edicion .punto-interes:active {
+    cursor: grabbing;
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+.punto-editable {
+    /* Eliminamos transform para no interferir con el posicionamiento */
+    transform: none !important;
+}
+
+/* Posiciones específicas para cada punto de interés 
+   Estas son posiciones de referencia que puedes modificar según necesites */
+#centro {
+    top: 60.0334%;
+    left: 59.0332%;
+    transform: translate(-50%, -50%);
+}
+
+#rio {
+    top: 44.3809%;
+    left: 43.9415%;
+    transform: translate(-50%, -50%);
+}
+
+#parque {
+    top: 50.299%;
+    left: 2.2509%;
+    transform: translate(-50%, -50%);
+}
+
+#playa {
+    top: 30.6739%;
+    left: 90.6528%;
+    transform: translate(-50%, -50%);
+}
+
+#mirador {
+    top: 52.0699%;
+    left: 44.4607%;
+    transform: translate(-50%, -50%);
+}
+
+/* Estilos específicos para la flecha de cada punto*/
+#centro::after { transform: rotate(45deg); }
+#rio::after { transform: rotate(225deg); }
+#parque::after { transform: rotate(225deg); }
+#playa::after { transform: rotate(228deg); }
+#mirador::after { transform: rotate(180deg); }
+
+/* Estilo para el icono dentro del punto */
+.punto-icono {
+    font-size: 1.5rem;
+    color: var(--color-primario);
+}
+
+/* Animación para los puntos de interés */
+@keyframes pulso {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    }
+    70% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+}
+
+/* Efecto hover para los puntos de interés */
+.punto-interes:hover {
+    background-color: var(--color-acento);
+    animation: none;
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+.punto-interes:hover .punto-icono {
+    color: var(--color-blanco);
+}
+
+/* Panel de información para cada punto */
+#info-panel {
+    position: fixed; /* Cambiado a fixed para que aparezca sobre todo el contenido */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 500px;
+    max-height: 80vh; /* Limitar altura máxima */
+    background: var(--color-blanco);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 1050; /* Aumentado para asegurar que esté por encima de todo */
+    overflow: auto; /* Permitir scroll si el contenido es demasiado grande */
+    transition: var(--transicion);
+}
+
+/* Encabezado del panel de información */
+.info-encabezado {
+    background: var(--color-primario);
+    color: var(--color-blanco);
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky; /* Mantener visible al hacer scroll */
+    top: 0;
+    z-index: 2;
+}
+
+.info-encabezado h3 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+/* Botón para cerrar el panel de información */
+#cerrar-info {
+    background: transparent;
+    border: none;
+    color: var(--color-blanco);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transicion);
+    padding: 5px 10px; /* Área de toque más grande */
+    margin: -5px -10px; /* Compensar el padding */
+    border-radius: 4px;
+}
+
+#cerrar-info:hover {
+    transform: scale(1.2);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Contenido del panel de información */
+.info-contenido {
+    padding: 1.5rem;
+    overflow-y: auto; /* Permitir scroll en contenido */
+}
+
+#info-imagen {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+#info-descripcion {
+    line-height: 1.6;
+    color: var(--color-gris);
+}
+
+/* Pie del panel de información */
+.info-footer {
+    background: var(--color-gris-claro);
+    padding: 1rem;
+    text-align: center;
+    position: sticky; /* Mantener visible al hacer scroll */
+    bottom: 0;
+    z-index: 2;
+}
+
+.btn-info {
+    display: inline-block;
+    background: var(--color-acento);
+    color: var(--color-blanco);
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: var(--transicion);
+    font-size: 1rem;
+    min-height: 44px; /* Altura mínima para área de toque */
+    line-height: 44px; /* Centrar el texto verticalmente */
+    min-width: 120px; /* Ancho mínimo para área de toque */
+}
+
+.btn-info:hover {
+    background: var(--color-primario);
+    transform: translateY(-2px);
+}
+
+/* Clase para ocultar elementos */
+.oculto {
+    display: none;
+}
+
+/* Instrucciones para el uso del mapa */
+.instrucciones-mapa {
+    background: var(--color-blanco);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-top: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.instrucciones-mapa h3 {
+    color: var(--color-primario);
+    margin-bottom: 1rem;
+}
+
+.instrucciones-mapa p {
+    color: var(--color-gris);
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+}
+
+/* Estilos para el panel de edición */
+.panel-edicion {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    position: relative;
+}
+
+.panel-edicion h3 {
+    color: #856404;
+    margin-bottom: 0.5rem;
+}
+
+.panel-edicion p {
+    margin-bottom: 0.8rem;
+}
+
+.instruccion-edicion {
+    font-style: italic;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    color: #856404;
+}
+
+#coordenadas {
+    background-color: var(--color-blanco);
+    padding: 0.8rem;
+    border-radius: 4px;
+    margin: 0.8rem 0;
+    min-height: 2rem;
+    font-family: monospace;
+    border: 1px solid #ddd;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.coordenada-item {
+    padding: 0.4rem;
+    border-bottom: 1px solid #eee;
+}
+
+.coordenada-item:last-child {
+    border-bottom: none;
+}
+
+.punto-activo {
+    background-color: #e8f4fd;
+    font-weight: bold;
+    color: var(--color-primario);
+    border-left: 3px solid var(--color-acento);
+    padding-left: 0.5rem;
+}
+
+#copiar-coords {
+    background-color: var(--color-acento);
+    color: var(--color-blanco);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: var(--transicion);
+    width: 100%;
+    margin: 0.5rem 0;
+}
+
+#copiar-coords:hover {
+    background-color: var(--color-primario);
+    transform: translateY(-2px);
+}
+
+/* Estilo para resaltar el mapa en modo edición */
+.modo-edicion #mapa-interactivo {
+    border: 2px dashed var(--color-acento);
+}
+
+/* Media Queries para adaptación responsive */
+@media (max-width: 768px) {
+    .punto-interes {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .punto-interes::after {
+        width: 30px;
+        top: 30px;
+        left: 25px;
+    }
+    
+    .punto-icono {
+        font-size: 1.2rem;
+    }
+    
+    #info-panel {
+        width: 95%;
+        max-width: none;
+        max-height: 90vh;
+        top: 50%; /* Centrado vertical */
+        height: auto;
+    }
+    
+    .info-encabezado h3 {
+        font-size: 1.3rem;
+    }
+    
+    #info-imagen {
+        height: 180px;
+    }
+    
+    .btn-info {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 576px) {
+    #mapa-interactivo {
+        padding-bottom: 100%; /* Relación de aspecto 1:1 para móviles pequeños */
+    }
+    
+    .punto-interes {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .punto-interes::after {
+        width: 25px;
+        top: 25px;
+        left: 20px;
+    }
+    
+    .punto-icono {
+        font-size: 1rem;
+    }
+    
+    .info-encabezado {
+        padding: 0.8rem;
+    }
+    
+    .info-contenido {
+        padding: 1rem;
+    }
+    
+    .info-encabezado h3 {
+        font-size: 1.2rem;
+    }
+    
+    #info-imagen {
+        height: 150px;
+    }
+    
+    #info-panel {
+        top: 50%; /* Centrado vertical */
+        left: 50%; /* Centrado horizontal */
+        transform: translate(-50%, -50%);
+        width: 90%; /* Ancho casi completo */
+        height: auto;
+        max-height: 85vh; /* Altura máxima para permitir ver algo de contexto */
+    }
+    
+    .btn-info {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    /* Ajustar posición de los puntos específicamente para móviles */
+    #centro, #rio, #parque, #playa, #mirador {
+        transform: translate(-50%, -50%) scale(0.9); /* Reducir tamaño ligeramente */
+    }
+    
+    .punto-interes:hover {
+        transform: translate(-50%, -50%) scale(1.1); /* Ajustar escala al hacer hover */
+    }
+}
+
+/* Orientación horizontal en móviles */
+@media (max-width: 900px) and (orientation: landscape) {
+    #info-panel {
+        width: 90%;
+        max-height: 90vh; /* Casi altura completa */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .info-contenido {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+    
+    #info-imagen {
+        width: 40%;
+        height: auto;
+        margin-right: 1rem;
+    }
+    
+    #info-descripcion {
+        width: calc(60% - 1rem);
+    }
+}
+
+/* Overlay de fondo para popover en móviles */
+.overlay-fondo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040; /* Justo debajo del panel */
+    display: none;
+}
+
+.overlay-visible {
+    display: block;
+}
+
+/* Estilos de accesibilidad */
+.punto-interes:focus {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .punto-interes,
+    #info-panel,
+    .punto-interes:hover,
+    #cerrar-info:hover,
+    .btn-info:hover {
+        transition: none;
+        animation: none;
+        transform: none;
+    }
+    
+    .punto-interes {
+        animation: none;
+    }
+}
+
+/* Mejoras para alto contraste */
+@media (prefers-contrast: high) {
+    .punto-interes {
+        border: 2px solid #000;
+    }
+    
+    .info-encabezado {
+        background: #000;
+    }
+    
+    .btn-info {
+        background: #000;
+        border: 1px solid #fff;
+    }
+}
